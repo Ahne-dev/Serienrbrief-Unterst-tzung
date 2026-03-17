@@ -9,13 +9,6 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
     
-    <script>
-        // Tailwind Configuration für Dark Mode via Class
-        tailwind.config = {
-            darkMode: 'class',
-        }
-    </script>
-    
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
         
@@ -45,7 +38,7 @@
             @page { size: A4; margin: 0; }
         }
 
-        /* Web Interface Styles */
+        /* Web Interface */
         .letter-page {
             background: white;
             color: black;
@@ -55,18 +48,15 @@
             margin: 0 auto;
             display: flex;
             flex-direction: column;
-            box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.2);
-        }
-        
-        .dark .letter-page {
-            box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.6);
+            box-sizing: border-box; /* Zwingt den Browser, das Padding innerhalb der 210x297mm zu belassen */
+            box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.5);
         }
 
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
         .dark ::-webkit-scrollbar-track { background: #0f172a; }
-        .dark ::-webkit-scrollbar-thumb { background: #334155; }
+        .dark ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         
         .placeholder-chip {
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -74,61 +64,59 @@
 
         /* Editor Expansion */
         #letterBody {
-            min-height: 500px;
-            flex-grow: 1;
-        }
-
-        /* Date Input Styling */
-        input[type="date"]::-webkit-calendar-picker-indicator {
-            filter: invert(0.5);
-            cursor: pointer;
-        }
-        .dark input[type="date"]::-webkit-calendar-picker-indicator {
-            filter: invert(1);
+            min-height: 450px;
         }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-300">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-300">
 
     <!-- Schulinformationen Modal -->
     <div id="schoolModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/60 backdrop-blur-sm no-print">
         <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl shadow-2xl p-8 border border-slate-200 dark:border-slate-800">
-            <div class="flex items-center gap-3 mb-6">
-                <div class="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-                    <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-7h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-                </div>
-                <h3 class="text-xl font-bold">Schuldaten anpassen</h3>
-            </div>
+            <h3 class="text-xl font-bold mb-6 flex items-center gap-3">
+                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-7h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                Schuldaten anpassen
+            </h3>
             <div class="space-y-4">
                 <div>
                     <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Name der Schule</label>
-                    <input type="text" id="schoolNameInput" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+                    <input type="text" id="schoolNameInput" class="w-full bg-slate-100 dark:bg-slate-800 border-0 rounded-xl p-3 focus:ring-2 focus:ring-blue-500 outline-none">
                 </div>
                 <div>
                     <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Anschrift (Strasse, PLZ, Ort)</label>
-                    <textarea id="schoolAddrInput" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 focus:ring-2 focus:ring-blue-500 outline-none h-20 resize-none transition-all"></textarea>
+                    <textarea id="schoolAddrInput" class="w-full bg-slate-100 dark:bg-slate-800 border-0 rounded-xl p-3 focus:ring-2 focus:ring-blue-500 outline-none h-20 resize-none"></textarea>
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Telefon</label>
-                        <input type="text" id="schoolPhoneInput" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+                        <input type="text" id="schoolPhoneInput" class="w-full bg-slate-100 dark:bg-slate-800 border-0 rounded-xl p-3 focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
                     <div>
                         <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">E-Mail</label>
-                        <input type="text" id="schoolEmailInput" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+                        <input type="text" id="schoolEmailInput" class="w-full bg-slate-100 dark:bg-slate-800 border-0 rounded-xl p-3 focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Ansprechpartner/in</label>
+                        <input type="text" id="schoolContactNameInput" class="w-full bg-slate-100 dark:bg-slate-800 border-0 rounded-xl p-3 focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">E-Mail (Direkt)</label>
+                        <input type="text" id="schoolContactEmailInput" class="w-full bg-slate-100 dark:bg-slate-800 border-0 rounded-xl p-3 focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
                 </div>
                 <div>
                     <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Website</label>
-                    <input type="text" id="schoolWebInput" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+                    <input type="text" id="schoolWebInput" class="w-full bg-slate-100 dark:bg-slate-800 border-0 rounded-xl p-3 focus:ring-2 focus:ring-blue-500 outline-none">
                 </div>
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Motto / Fußzeile (Optional)</label>
-                    <input type="text" id="schoolMottoInput" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Motto / Fußzeile</label>
+                    <input type="text" id="schoolMottoInput" class="w-full bg-slate-100 dark:bg-slate-800 border-0 rounded-xl p-3 focus:ring-2 focus:ring-blue-500 outline-none">
                 </div>
             </div>
             <div class="mt-8 flex gap-3">
-                <button onclick="closeSchoolModal()" class="flex-1 bg-slate-100 dark:bg-slate-800 py-3 rounded-xl font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Abbrechen</button>
+                <button onclick="closeSchoolModal()" class="flex-1 bg-slate-100 dark:bg-slate-800 py-3 rounded-xl font-bold hover:bg-slate-200 transition-colors">Abbrechen</button>
                 <button onclick="saveSchoolData()" class="flex-1 bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-600/20 transition-all">Speichern</button>
             </div>
         </div>
@@ -136,45 +124,44 @@
 
     <div class="max-w-[1600px] mx-auto p-4 md:p-6 no-print">
         <!-- Header -->
-        <header class="mb-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800">
+        <header class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800">
             <div class="flex items-center gap-4">
-                <div class="w-14 h-14 bg-slate-900 dark:bg-slate-800 rounded-2xl flex items-center justify-center text-white shadow-xl">
+                <div class="w-14 h-14 bg-slate-900 dark:bg-slate-800 rounded-2xl flex items-center justify-center text-white shadow-xl shrink-0">
                     <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                 </div>
                 <div>
                     <h1 id="displaySchoolName" class="text-2xl font-black tracking-tighter text-slate-900 dark:text-white uppercase leading-none">GMS Goldberg</h1>
                     <p class="text-slate-500 dark:text-slate-400 font-bold text-[10px] mt-1.5 tracking-[0.2em] uppercase">Serienbrief-Generator</p>
                 </div>
+                
+                <!-- Support Info Divider & Content -->
+                <div class="hidden md:block w-px h-10 bg-slate-200 dark:bg-slate-700 mx-4"></div>
+                <div id="headerContactContainer" class="hidden md:block">
+                    <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Support & Ansprechpartner</p>
+                    <p class="text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-2">
+                        <svg class="w-3.5 h-3.5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                        <span id="headerContactName">U. Aldinger</span> 
+                        <span class="text-slate-300 dark:text-slate-600">|</span> 
+                        <a id="headerContactEmail" href="mailto:ualdinger@lmz-bw.de" class="hover:text-blue-500 transition-colors flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                            <span>ualdinger@lmz-bw.de</span>
+                        </a>
+                    </p>
+                </div>
             </div>
             
-            <div class="flex flex-wrap items-center gap-3">
-                <!-- Datumseinstellungen in der Kopfzeile -->
-                <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800/50 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-700">
-                    <label class="flex items-center gap-2 px-3 py-1.5 cursor-pointer hover:bg-white dark:hover:bg-slate-700 rounded-xl transition-all">
-                        <input type="checkbox" id="autoDate" class="w-4 h-4 text-blue-600 rounded cursor-pointer" checked>
-                        <span class="text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap uppercase tracking-tighter">Heute</span>
-                    </label>
-                    <input type="date" id="customDate" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold focus:ring-2 focus:ring-blue-500 outline-none transition-all disabled:opacity-30 disabled:cursor-not-allowed">
-                </div>
-
-                <div class="h-8 w-[1px] bg-slate-200 dark:bg-slate-700 mx-1 hidden xl:block"></div>
-
-                <button onclick="openSchoolModal()" class="flex items-center gap-2 px-5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold text-sm transition-all focus:outline-none focus:ring-2 focus:ring-blue-500/50">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                        <path d="M12 15a3 3 0 100-6 3 3 0 000 6z" />
-                        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z" />
-                    </svg>
+            <div class="flex items-center gap-2">
+                <button onclick="openSchoolModal()" class="flex items-center gap-2 px-5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold text-sm transition-all">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                     Schule anpassen
                 </button>
-
-                <button id="toggleDarkMode" class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all focus:outline-none">
-                    <svg id="moonIcon" class="hidden w-5 h-5 text-slate-600" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
-                    <svg id="sunIcon" class="hidden w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path></svg>
+                <button id="toggleDarkMode" class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 transition-all">
+                    <svg id="moonIcon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                    <svg id="sunIcon" class="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path></svg>
                 </button>
-
-                <button onclick="window.print()" class="bg-slate-900 dark:bg-blue-600 hover:scale-[1.02] text-white px-8 py-3.5 rounded-2xl font-black shadow-xl transition-all active:scale-95 flex items-center gap-3">
+                <button onclick="window.print()" class="bg-slate-900 dark:bg-blue-600 hover:scale-[1.02] text-white px-8 py-3.5 rounded-2xl font-black shadow-2xl transition-all active:scale-95 flex items-center gap-3">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                    DRUCKEN
+                    JETZT DRUCKEN
                 </button>
             </div>
         </header>
@@ -184,11 +171,11 @@
             <div class="xl:col-span-5 flex flex-col gap-6">
                 
                 <!-- Data -->
-                <section class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
-                    <h2 class="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-4">01. Datenquelle</h2>
+                <section class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <h2 class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">01. Datenquelle</h2>
                     <div class="relative group">
                         <input type="file" id="fileInput" accept=".csv, .xlsx, .xls" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
-                        <div class="border-2 border-dashed border-slate-200 dark:border-slate-700 group-hover:border-blue-400 dark:group-hover:border-blue-500 rounded-2xl p-6 text-center transition-all bg-slate-50 dark:bg-slate-800/30">
+                        <div class="border-2 border-dashed border-slate-200 dark:border-slate-700 group-hover:border-slate-400 rounded-2xl p-6 text-center transition-all bg-slate-50 dark:bg-slate-800/30">
                             <p id="fileNameDisplay" class="text-sm font-bold text-slate-600 dark:text-slate-300">Excel oder CSV hochladen</p>
                         </div>
                     </div>
@@ -200,23 +187,26 @@
                 </section>
 
                 <!-- Editor -->
-                <section class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex-grow flex flex-col min-h-0 transition-colors">
-                    <h2 class="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-4">02. Briefinhalt & Platzhalter</h2>
+                <section class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex-grow flex flex-col min-h-0">
+                    <h2 class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">02. Briefinhalt & Platzhalter</h2>
                     
                     <div id="placeholderList" class="flex flex-wrap gap-2 mb-4 overflow-y-auto max-h-32 p-1">
                         <span class="text-[10px] text-slate-400 italic font-medium">Warte auf Daten...</span>
                     </div>
 
                     <div class="flex-grow flex flex-col min-h-0">
-                        <textarea id="letterBody" class="w-full flex-grow bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-blue-500/50 focus:outline-none resize-none font-serif leading-relaxed text-base transition-all" placeholder="Briefinhalt..."></textarea>
+                        <textarea id="letterBody" class="w-full flex-grow bg-slate-50 dark:bg-slate-800 border-0 rounded-2xl p-6 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-blue-500/50 focus:outline-none resize-none font-serif leading-relaxed text-base transition-all" placeholder="Briefinhalt..."></textarea>
                     </div>
                     
-                    <div class="mt-4 flex items-center justify-between text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-tighter">
+                    <div class="mt-4 flex items-center justify-between text-[10px] font-black text-slate-400 uppercase tracking-tighter">
                         <span id="charCount">0 Zeichen</span>
-                        <span class="flex items-center gap-1">
-                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            Klick fügt Platzhalter ein
-                        </span>
+                        <div class="flex gap-4">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="autoDate" class="w-3 h-3 text-blue-600 rounded" checked>
+                                <span>Heutiges Datum</span>
+                            </label>
+                            <input type="date" id="customDate" class="bg-transparent border-0 p-0 text-[10px] hidden sm:block">
+                        </div>
                     </div>
                 </section>
             </div>
@@ -225,11 +215,12 @@
             <div class="xl:col-span-7">
                 <div class="sticky top-6">
                     <div class="flex items-center justify-between mb-4 px-4">
-                        <h2 class="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">03. Live Vorschau</h2>
-                        <span class="text-[9px] bg-white dark:bg-slate-800 px-3 py-1 rounded-full font-bold shadow-sm">DIN A4 Vorschau</span>
+                        <h2 class="text-[10px] font-black text-slate-400 uppercase tracking-widest">03. Live Vorschau</h2>
+                        <span class="text-[9px] bg-slate-200 dark:bg-slate-800 px-3 py-1 rounded-full font-bold">A4 Vorschau</span>
                     </div>
                     
-                    <div id="previewWrapper" class="bg-slate-300/50 dark:bg-slate-950/50 rounded-[2.5rem] p-4 md:p-8 lg:p-12 overflow-y-auto max-h-[85vh] shadow-inner border border-slate-200 dark:border-slate-800">
+                    <!-- overflow-auto hinzugefügt, falls der Bildschirm zu klein für DIN A4 Breite ist -->
+                    <div id="previewWrapper" class="bg-slate-200 dark:bg-slate-950/50 rounded-[2.5rem] p-4 md:p-8 lg:p-12 overflow-auto max-h-[85vh] shadow-inner border border-slate-300 dark:border-slate-800">
                         <div id="previewContent"></div>
                     </div>
                 </div>
@@ -240,7 +231,7 @@
     <div id="printOutput" class="hidden print:block"></div>
 
     <script>
-        // State Management
+        // State
         let recipients = [];
         let headers = [];
         let schoolData = {
@@ -249,7 +240,9 @@
             phone: "07031 / 41031-90",
             email: "poststelle@gms-goldberg.de",
             web: "www.gms-goldberg.de",
-            motto: ""
+            motto: "GMS Goldberg - Miteinander zum Ziel",
+            contactName: "U. Aldinger",
+            contactEmail: "ualdinger@lmz-bw.de"
         };
 
         const elements = {
@@ -262,64 +255,27 @@
             customDate: document.getElementById('customDate'),
             charCount: document.getElementById('charCount'),
             schoolModal: document.getElementById('schoolModal'),
-            displaySchoolName: document.getElementById('displaySchoolName'),
-            moonIcon: document.getElementById('moonIcon'),
-            sunIcon: document.getElementById('sunIcon'),
-            html: document.documentElement
+            displaySchoolName: document.getElementById('displaySchoolName')
         };
-
-        // Formatter für zweistellige Datumsangaben (z.B. 10.03.2026)
-        const dateFormatter = new Intl.DateTimeFormat('de-DE', {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric'
-        });
 
         function init() {
             elements.customDate.valueAsDate = new Date();
             loadPersistence();
-            setupTheme();
             setupEventListeners();
-            updateDateState();
             updatePreview();
-        }
-
-        function setupTheme() {
-            // Standardmäßig Dark Mode
-            const savedTheme = localStorage.getItem('gms_theme') || 'dark';
-            setTheme(savedTheme === 'dark');
-        }
-
-        function setTheme(isDark) {
-            if (isDark) {
-                elements.html.classList.add('dark');
-                elements.moonIcon.classList.add('hidden');
-                elements.sunIcon.classList.remove('hidden');
-            } else {
-                elements.html.classList.remove('dark');
-                elements.moonIcon.classList.remove('hidden');
-                elements.sunIcon.classList.add('hidden');
-            }
-            localStorage.setItem('gms_theme', isDark ? 'dark' : 'light');
         }
 
         function setupEventListeners() {
             document.getElementById('toggleDarkMode').addEventListener('click', () => {
-                const isDark = !elements.html.classList.contains('dark');
-                setTheme(isDark);
+                document.documentElement.classList.toggle('dark');
+                document.getElementById('moonIcon').classList.toggle('hidden');
+                document.getElementById('sunIcon').classList.toggle('hidden');
             });
 
-            elements.autoDate.addEventListener('change', () => {
-                updateDateState();
-                updatePreview();
-            });
+            elements.autoDate.addEventListener('change', updatePreview);
             elements.customDate.addEventListener('change', updatePreview);
             elements.letterBody.addEventListener('input', updatePreview);
             elements.fileInput.addEventListener('change', handleFile);
-        }
-
-        function updateDateState() {
-            elements.customDate.disabled = elements.autoDate.checked;
         }
 
         function loadPersistence() {
@@ -339,6 +295,8 @@
             document.getElementById('schoolAddrInput').value = schoolData.address;
             document.getElementById('schoolPhoneInput').value = schoolData.phone;
             document.getElementById('schoolEmailInput').value = schoolData.email;
+            document.getElementById('schoolContactNameInput').value = schoolData.contactName || "";
+            document.getElementById('schoolContactEmailInput').value = schoolData.contactEmail || "";
             document.getElementById('schoolWebInput').value = schoolData.web;
             document.getElementById('schoolMottoInput').value = schoolData.motto;
             elements.schoolModal.classList.remove('hidden');
@@ -354,6 +312,8 @@
                 address: document.getElementById('schoolAddrInput').value,
                 phone: document.getElementById('schoolPhoneInput').value,
                 email: document.getElementById('schoolEmailInput').value,
+                contactName: document.getElementById('schoolContactNameInput').value,
+                contactEmail: document.getElementById('schoolContactEmailInput').value,
                 web: document.getElementById('schoolWebInput').value,
                 motto: document.getElementById('schoolMottoInput').value
             };
@@ -365,6 +325,20 @@
 
         function updateDisplaySchoolName() {
             elements.displaySchoolName.textContent = schoolData.name;
+            
+            const container = document.getElementById('headerContactContainer');
+            if(container) {
+                if(schoolData.contactName || schoolData.contactEmail) {
+                    container.classList.remove('hidden');
+                    container.classList.add('hidden', 'md:block');
+                    document.getElementById('headerContactName').textContent = schoolData.contactName || '';
+                    document.getElementById('headerContactEmail').querySelector('span').textContent = schoolData.contactEmail || '';
+                    document.getElementById('headerContactEmail').href = 'mailto:' + (schoolData.contactEmail || '');
+                } else {
+                    container.classList.add('hidden');
+                    container.classList.remove('md:block');
+                }
+            }
         }
 
         function handleFile(e) {
@@ -373,18 +347,14 @@
             document.getElementById('fileNameDisplay').textContent = file.name;
             const reader = new FileReader();
             reader.onload = (evt) => {
-                try {
-                    const workbook = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
-                    recipients = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { defval: "" });
-                    if (recipients.length > 0) {
-                        headers = Object.keys(recipients[0]);
-                        renderPlaceholders();
-                        document.getElementById('dataStatus').classList.remove('hidden');
-                        document.getElementById('rowCount').textContent = `${recipients.length} Datensätze`;
-                        updatePreview();
-                    }
-                } catch(e) {
-                    alert("Fehler beim Verarbeiten der Datei.");
+                const workbook = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
+                recipients = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { defval: "" });
+                if (recipients.length > 0) {
+                    headers = Object.keys(recipients[0]);
+                    renderPlaceholders();
+                    document.getElementById('dataStatus').classList.remove('hidden');
+                    document.getElementById('rowCount').textContent = `${recipients.length} Datensätze`;
+                    updatePreview();
                 }
             };
             reader.readAsArrayBuffer(file);
@@ -394,7 +364,7 @@
             elements.placeholderList.innerHTML = '';
             headers.forEach(h => {
                 const btn = document.createElement('button');
-                btn.className = "placeholder-chip bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-3 py-1.5 rounded-xl text-[10px] font-bold border border-slate-200 dark:border-slate-700 hover:bg-slate-900 hover:text-white dark:hover:bg-blue-600 transition-all";
+                btn.className = "placeholder-chip bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-3 py-1.5 rounded-xl text-[10px] font-bold border border-slate-200 dark:border-slate-700 hover:bg-slate-900 hover:text-white transition-all";
                 btn.textContent = `{${h}}`;
                 btn.onclick = () => {
                     const el = elements.letterBody;
@@ -413,6 +383,7 @@
                 body = body.replace(new RegExp(`{${h}}`, 'g'), data[h] || "");
             });
 
+            // Default Placeholders
             const fn = data.Vorname || data.Firstname || "...";
             const ln = data.Name || data.Nachname || "...";
             let adr = data.Adresse || data.Anschrift || "";
@@ -421,9 +392,8 @@
             }
 
             body = body.replace(/{Vorname}/g, fn).replace(/{Name}/g, ln).replace(/{Adresse}/g, adr).replace(/\n/g, '<br>');
-            
             const dateObj = elements.autoDate.checked ? new Date() : new Date(elements.customDate.value);
-            const dateStr = isNaN(dateObj.getTime()) ? dateFormatter.format(new Date()) : dateFormatter.format(dateObj);
+            const dateStr = dateObj.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
             return `
                 <div class="letter-page page-container">
@@ -439,16 +409,16 @@
                         </div>
                     </div>
                     <div class="mb-16 mt-10">
-                        <div class="text-[7pt] text-black underline mb-4 tracking-tight">${schoolData.name} · ${schoolData.address.replace(/\n/g, ' · ')}</div>
+                        <div class="text-[7pt] text-slate-300 underline mb-4 tracking-tight">${schoolData.name} · ${schoolData.address.replace(/\n/g, ' · ')}</div>
                         <div class="text-[11pt] leading-snug">
                             <div class="font-bold">${fn} ${ln}</div>
                             <div>${adr}</div>
                         </div>
                     </div>
-                    <div class="text-right mb-10 text-[11pt]">${dateStr}</div>
+                    <div class="text-right mb-10 text-[11pt]">Den ${dateStr}</div>
                     <div class="text-[11pt] leading-relaxed flex-grow text-slate-900">${body}</div>
                     <div class="mt-auto pt-4 border-t border-slate-100 text-[7pt] text-slate-400 flex justify-between uppercase tracking-widest font-bold">
-                        <span>${schoolData.motto || schoolData.name}</span>
+                        <span>${schoolData.motto}</span>
                         <span>Seite 1 / 1</span>
                     </div>
                 </div>
